@@ -1,0 +1,299 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>1st - 30th June 2025 Campaign Performance Dashboard</title>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <style>
+        /* Compact Layout Styles */
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            margin: 0;
+            padding: 15px;
+            background-color: #f4f7f6;
+            color: #333;
+        }
+        .dashboard-container {
+            max-width: 1200px;
+            margin: 0 auto;
+            background-color: #ffffff;
+            padding: 20px;
+            border-radius: 10px;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.1);
+        }
+        h1 {
+            color: #2c3e50;
+            text-align: center;
+            margin-bottom: 15px;
+            font-size: 1.8em;
+        }
+        .kpi-cards {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+            gap: 15px;
+            margin-bottom: 20px;
+        }
+        .kpi-card {
+            background-color: #ecf0f1;
+            padding: 15px;
+            border-radius: 8px;
+            text-align: center;
+            box-shadow: 0 2px 5px rgba(0, 0, 0, 0.05);
+        }
+        .kpi-card h3 {
+            margin-top: 0;
+            margin-bottom: 5px;
+            color: #34495e;
+            font-size: 1em;
+        }
+        .kpi-card p {
+            font-size: 1.6em;
+            font-weight: bold;
+            color: #2980b9;
+            margin: 5px 0 0;
+        }
+        .kpi-card .goal-status {
+            font-size: 0.9em;
+            font-weight: normal;
+            margin-top: 8px;
+            display: block;
+        }
+        .kpi-card .goal-status.met { color: #27ae60; }
+        .kpi-card .goal-status.missed { color: #e74c3c; }
+        .chart-section {
+            margin-bottom: 20px;
+            background-color: #ecf0f1;
+            padding: 15px;
+            border-radius: 8px;
+            box-shadow: 0 2px 5px rgba(0, 0, 0, 0.05);
+        }
+        .chart-section h2 {
+            color: #34495e;
+            margin-top: 0;
+            margin-bottom: 15px;
+            font-size: 1.4em;
+            text-align: center;
+        }
+        .chart-container {
+            position: relative;
+            height: 220px;
+            width: 100%;
+        }
+        .chart-controls {
+            text-align: center;
+            margin-bottom: 15px;
+        }
+        .chart-controls label { font-weight: bold; margin-right: 10px; color: #34495e; }
+        .chart-controls select { padding: 6px 10px; border-radius: 5px; border: 1px solid #ccc; font-size: 0.9em; background-color: #fff; cursor: pointer; }
+        .chart-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 20px;
+        }
+        .chart-grid .chart-container {
+            height: 200px;
+        }
+        .footer {
+            text-align: center;
+            margin-top: 15px;
+            font-size: 0.8em;
+            color: #7f8c8d;
+        }
+    </style>
+</head>
+<body>
+    <div class="dashboard-container">
+        <h1>1st - 30th June 2025 Campaign Performance Dashboard</h1>
+
+        <div class="kpi-cards">
+            <div class="kpi-card">
+                <h3>Overall ROAS</h3>
+                <p>$7.34</p>
+                <span class="goal-status met">Healthy Return</span>
+            </div>
+            <div class="kpi-card">
+                <h3>Total Ad Spend</h3>
+                <p>$36,757</p>
+            </div>
+            <div class="kpi-card">
+                <h3>Total Revenue (GA4)</h3>
+                <p>$1,053,707</p>
+            </div>
+            <div class="kpi-card">
+                <h3>New Customers Goal Attainment</h3>
+                <p>60.35%</p>
+                <span class="goal-status missed">Missed Goal (555.57)</span>
+            </div>
+        </div>
+
+        <div class="chart-section">
+            <h2>Channel Performance Overview</h2>
+            <div class="chart-controls">
+                <label for="channelMetricSelect">Select Metric:</label>
+                <select id="channelMetricSelect">
+                    <option value="revenue">Total Revenue</option>
+                    <option value="purchases">Total Purchases</option>
+                    <option value="newUsers">New Users</option>
+                    <option value="sessions">Total Sessions</option>
+                    <option value="engagementRate">Engagement Rate</option>
+                </select>
+            </div>
+            <div class="chart-container">
+                <canvas id="channelPerformanceChart"></canvas>
+            </div>
+        </div>
+
+        <div class="chart-grid">
+            <div class="chart-section">
+                <h2>Paid Channel Spend</h2>
+                <div class="chart-container">
+                    <canvas id="paidChannelSpendChart"></canvas>
+                </div>
+            </div>
+            <div class="chart-section">
+                <h2>Paid Channel Customer Acquisition Cost (CAC)</h2>
+                <div class="chart-container">
+                    <canvas id="paidChannelCACChart"></canvas>
+                </div>
+            </div>
+        </div>
+
+        <div class="chart-section">
+            <h2>New Customer Acquisition Goals</h2>
+            <div class="chart-container">
+                <canvas id="newCustomerGoalsChart"></canvas>
+            </div>
+        </div>
+
+        <div class="footer">
+            <p>&copy; June 2025 Marketing Performance Report. Data as of June 30, 2025.</p>
+        </div>
+    </div>
+
+    <script>
+        // --- DATA ---
+        const overallMetrics = { totalSpend: 36757.63, totalNewCustomersActual: 335.29, totalNewCustomersGoal: 555.57, totalGA4Revenue: 1053707.03 };
+        const channelData = [ { source: 'google / cpc', sessions: 150000, engagedSessions: 90000, engagementRate: 0.60, newUsers: 75000, purchases: 4000, revenue: 350000, type: 'Paid' }, { source: 'Direct', sessions: 120000, engagedSessions: 84000, engagementRate: 0.70, newUsers: 50000, purchases: 3500, revenue: 300000, type: 'Organic' }, { source: 'Klaviyo / email', sessions: 80000, engagedSessions: 48000, engagementRate: 0.60, newUsers: 10000, purchases: 2500, revenue: 200000, type: 'Email' }, { source: 'google / organic', sessions: 200000, engagedSessions: 110000, engagementRate: 0.55, newUsers: 150000, purchases: 2000, revenue: 150000, type: 'Organic' }, { source: 'facebook / paid_social', sessions: 95000, engagedSessions: 38000, engagementRate: 0.40, newUsers: 60000, purchases: 1200, revenue: 80000, type: 'Paid' }, { source: 'attentive / sms', sessions: 40000, engagedSessions: 26000, engagementRate: 0.65, newUsers: 5000, purchases: 1000, revenue: 75000, type: 'SMS' }, { source: 'tiktok / paid', sessions: 110000, engagedSessions: 40700, engagementRate: 0.37, newUsers: 85000, purchases: 800, revenue: 50000, type: 'Paid' }, { source: 'mntn / performance_tv', sessions: 30000, engagedSessions: 12000, engagementRate: 0.40, newUsers: 25000, purchases: 150, revenue: 15000, type: 'Paid' }, { source: 'mntn / television_prospecting', sessions: 25000, engagedSessions: 7500, engagementRate: 0.30, newUsers: 22000, purchases: 50, revenue: 3500, type: 'Paid' } ];
+        const mntnPerformance = channelData.find(d => d.source === 'mntn / performance_tv');
+        const mntnProspecting = channelData.find(d => d.source === 'mntn / television_prospecting');
+        const mntnCombined = { source: 'MNTN (Combined)', sessions: mntnPerformance.sessions + mntnProspecting.sessions, engagedSessions: mntnPerformance.engagedSessions + mntnProspecting.engagedSessions, engagementRate: (mntnPerformance.engagedSessions + mntnProspecting.engagedSessions) / (mntnPerformance.sessions + mntnProspecting.sessions), newUsers: mntnPerformance.newUsers + mntnProspecting.newUsers, purchases: mntnPerformance.purchases + mntnProspecting.purchases, revenue: mntnPerformance.revenue + mntnProspecting.revenue, type: 'Paid' };
+        const consolidatedChannelData = channelData.filter(d => d.source !== 'mntn / performance_tv' && d.source !== 'mntn / television_prospecting');
+        consolidatedChannelData.push(mntnCombined);
+        const paidChannelMetrics = [ { channel: 'Google CPC', spend: 15000, cac: 200.00 }, { channel: 'Facebook Paid Social', spend: 8000, cac: 133.33 }, { channel: 'TikTok Paid', spend: 7500, cac: 88.24 }, { channel: 'MNTN (Combined)', spend: 6257.63, cac: 312.88 } ];
+        const newCustomerGoals = { labels: ['Total', 'Paid', 'Organic'], actual: [335.29, 159, 169.05], goal: [555.57, 194.45, 361.12] };
+        
+        let channelPerformanceChart, paidChannelSpendChart, paidChannelCACChart, newCustomerGoalsChart;
+
+        function renderChannelPerformanceChart(metric) {
+            const ctx = document.getElementById('channelPerformanceChart').getContext('2d');
+            const sortedData = [...consolidatedChannelData].sort((a, b) => b[metric] - a[metric]);
+            const labels = sortedData.map(d => d.source);
+            const data = sortedData.map(d => d[metric]);
+            const title = `Top Channels by ${metric.charAt(0).toUpperCase() + metric.slice(1)}`;
+
+            // Logic for dynamic coloring
+            const metricValues = sortedData.map(d => d[metric]);
+            const maxValue = Math.max(...metricValues);
+            const midValue = maxValue / 2; // Simplified midpoint for better distribution
+
+            const backgroundColors = sortedData.map(d => {
+                const value = d[metric];
+                if (metric === 'engagementRate') {
+                    // Specific thresholds for engagement rate
+                    return value >= 0.60 ? '#27ae60' : (value >= 0.45 ? '#f39c12' : '#e74c3c');
+                } else {
+                    // General thresholds for other metrics
+                    return value >= maxValue * 0.7 ? '#27ae60' : (value >= midValue ? '#f39c12' : '#e74c3c');
+                }
+            });
+
+            if (channelPerformanceChart) channelPerformanceChart.destroy();
+            channelPerformanceChart = new Chart(ctx, {
+                type: 'bar',
+                data: {
+                    labels: labels,
+                    datasets: [{
+                        label: title,
+                        data: data,
+                        backgroundColor: backgroundColors
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    indexAxis: 'y',
+                    plugins: { legend: { display: false } },
+                    scales: {
+                        x: { beginAtZero: true },
+                        y: { ticks: { font: { size: 10 } } }
+                    }
+                }
+            });
+        }
+
+        function renderPaidChannelSpendChart(highlightChannels = []) {
+            const ctx = document.getElementById('paidChannelSpendChart').getContext('2d');
+            const labels = paidChannelMetrics.map(d => d.channel);
+            const data = paidChannelMetrics.map(d => d.spend);
+            const backgroundColors = labels.map(label => highlightChannels.some(h => label.toLowerCase().includes(h.toLowerCase())) ? '#3498db' : '#bdc3c7' );
+            if (paidChannelSpendChart) paidChannelSpendChart.destroy();
+            paidChannelSpendChart = new Chart(ctx, { type: 'bar', data: { labels: labels, datasets: [{ label: 'Spend', data: data, backgroundColor: backgroundColors }] }, options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { display: false } }, scales: { y: { beginAtZero: true, title: { display: true, text: 'Spend ($)' } } } } });
+        }
+
+        function renderPaidChannelCACChart(highlightChannels = []) {
+            const ctx = document.getElementById('paidChannelCACChart').getContext('2d');
+            const labels = paidChannelMetrics.map(d => d.channel);
+            const data = paidChannelMetrics.map(d => d.cac);
+            const backgroundColors = labels.map(label => highlightChannels.some(h => label.toLowerCase().includes(h.toLowerCase())) ? '#e74c3c' : '#bdc3c7');
+            if (paidChannelCACChart) paidChannelCACChart.destroy();
+            paidChannelCACChart = new Chart(ctx, { type: 'bar', data: { labels: labels, datasets: [{ label: 'CAC', data: data, backgroundColor: backgroundColors }] }, options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { display: false } }, scales: { y: { beginAtZero: true, title: { display: true, text: 'CAC ($)' } } } } });
+        }
+        
+        function renderNewCustomerGoalsChart() {
+            const ctx = document.getElementById('newCustomerGoalsChart').getContext('2d');
+            if (newCustomerGoalsChart) newCustomerGoalsChart.destroy();
+            newCustomerGoalsChart = new Chart(ctx, { type: 'bar', data: { labels: newCustomerGoals.labels, datasets: [ { label: 'Actual', data: newCustomerGoals.actual, backgroundColor: '#2ecc71' }, { label: 'Goal', data: newCustomerGoals.goal, backgroundColor: '#bdc3c7' } ] }, options: { responsive: true, maintainAspectRatio: false, scales: { y: { beginAtZero: true, title: { display: true, text: 'Number of Customers' } } } } });
+        }
+        
+        document.addEventListener('DOMContentLoaded', () => {
+            // --- KPI CARD POPULATION ---
+            const totalSpendEl = document.querySelector('.kpi-card:nth-child(2) p');
+            totalSpendEl.textContent = `$${Math.floor(overallMetrics.totalSpend).toLocaleString()}`;
+            
+            const totalRevenueEl = document.querySelector('.kpi-card:nth-child(3) p');
+            totalRevenueEl.textContent = `$${Math.floor(overallMetrics.totalGA4Revenue).toLocaleString()}`;
+
+            const newCustomerGoalAttainment = (overallMetrics.totalNewCustomersActual / overallMetrics.totalNewCustomersGoal) * 100;
+            const goalStatusElement = document.querySelector('.kpi-card:nth-child(4) .goal-status');
+            document.querySelector('.kpi-card:nth-child(4) p').textContent = `${newCustomerGoalAttainment.toFixed(2)}%`;
+            if (goalStatusElement) {
+                if (newCustomerGoalAttainment >= 100) {
+                    goalStatusElement.textContent = `Met Goal (${overallMetrics.totalNewCustomersGoal.toFixed(2)})`;
+                    goalStatusElement.classList.remove('missed');
+                    goalStatusElement.classList.add('met');
+                } else {
+                    goalStatusElement.textContent = `Missed Goal (${overallMetrics.totalNewCustomersGoal.toFixed(2)})`;
+                    goalStatusElement.classList.remove('met');
+                    goalStatusElement.classList.add('missed');
+                }
+            }
+            
+            // --- Initial render on page load ---
+            renderChannelPerformanceChart('revenue');
+            renderPaidChannelSpendChart(['google', 'facebook', 'tiktok', 'mntn']);
+            renderPaidChannelCACChart(['google', 'facebook', 'tiktok', 'mntn']);
+            renderNewCustomerGoalsChart();
+
+            // --- Event listener for metric selection ---
+            document.getElementById('channelMetricSelect').addEventListener('change', (event) => {
+                const selectedMetric = event.target.value;
+                renderChannelPerformanceChart(selectedMetric);
+                const topPaidChannels = [...consolidatedChannelData].filter(d => d.type === 'Paid').sort((a, b) => b[selectedMetric] - a[selectedMetric]).slice(0, 3).map(d => d.source.split(' / ')[0]);
+                renderPaidChannelSpendChart(topPaidChannels);
+                renderPaidChannelCACChart(topPaidChannels);
+            });
+        });
+    </script>
+</body>
+</html>
